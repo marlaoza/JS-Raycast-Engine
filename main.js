@@ -5,6 +5,7 @@ import { createConsoleManager } from "./engine/managers/consoleManager.js";
 import { createSectorRenderer } from "./engine/renderers/sectors.js";
 import { createContainerManager } from "./engine/managers/containerManager.js";
 import { createInventoryManager } from "./engine/managers/inventoryManager.js";
+import { createRaycastEngine, raycastMap } from "./engine/renderers/raycast.js";
 
 const containerManager = createContainerManager();
 const consoleManager = createConsoleManager(
@@ -47,7 +48,13 @@ containerManager.assign("screen",
         showTab: false
     }
 )
-const renderer = createSectorRenderer(canvas);
+
+const RENDERER_TYPE = "sector";
+
+const renderer = RENDERER_TYPE === "raycast"
+    ? createRaycastEngine(canvas)
+    : createSectorRenderer(canvas);
+
 const inputManager = createInputManager();
 
 const sampleDialog = [
@@ -122,7 +129,7 @@ const dialogManager = createDialogManager(
 );
 dialogManager.setDialog(sampleDialog);
 
-const starterMap = [
+const sectorMap = [
     4,
 
     0,32, 1, 4,
@@ -155,19 +162,12 @@ const starterMap = [
 
     70,0,-10,0,0
 ]
-const testMap = [
-1,
 
-0, 5, 11, 4,
-4,
-0 ,0 ,  32,0 , 19,1, 1, 0,
-32,0 ,  32,100, 19,1, 1, 90,
-32,100, 0 ,100, 19,1, 1, 0,
-0 ,100, 0 ,0 , 19,1, 1, 90,
-
-395, 86, 0, 4, 0
-]
-renderer.loadMapData(starterMap);
+if (RENDERER_TYPE === "raycast") {
+    renderer.loadMapData(raycastMap);
+} else {
+    renderer.loadMapData(sectorMap);
+}
 
 function update(deltaTime){
     renderer.update(deltaTime);

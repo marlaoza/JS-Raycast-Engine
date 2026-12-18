@@ -1,2 +1,2 @@
-# memoir
+# Javascript Raycasting Engine
 
